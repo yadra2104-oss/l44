@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Сила Ампера та Лоренца · Магнітне поле діє | Фізика, 1 курс</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800;900&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a1c26;
+    --bg-2:#0d2531;
+    --panel:#102b39;
+    --panel-2:#143443;
+    --line:#1f4658;
+    --ink:#eaf4f5;
+    --muted:#93b3bd;
+    --faint:#5e808c;
+    --copper:#ef9a5b;
+    --copper-2:#f4b277;
+    --cyan:#56cfe1;
+    --cyan-2:#8fe6f1;
+    --pos:#ff5d52;
+    --neg:#4f9bff;
+    --gold:#ffd166;
+    --good:#5fd38a;
+    --bad:#ff6b6b;
+    --radius:18px;
+    --maxw:1180px;
+    --display:'Unbounded',system-ui,sans-serif;
+    --body:'Manrope',system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:var(--body);
+    color:var(--ink);
+    background:var(--bg);
+    line-height:1.6;
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  /* ---------- layered ambient background ---------- */
+  .bg-fx{position:fixed;inset:0;z-index:-2;pointer-events:none;
+    background:
+      radial-gradient(900px 600px at 12% -5%, rgba(86,207,225,.10), transparent 60%),
+      radial-gradient(800px 600px at 95% 8%, rgba(239,154,91,.10), transparent 60%),
+      radial-gradient(1000px 800px at 50% 120%, rgba(79,155,255,.08), transparent 60%),
+      linear-gradient(180deg,#0a1c26,#0c2230 40%,#0a1c26);
+  }
+  .bg-grid{position:fixed;inset:0;z-index:-2;pointer-events:none;opacity:.5;
+    background-image:
+      linear-gradient(rgba(86,207,225,.05) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(86,207,225,.05) 1px,transparent 1px);
+    background-size:46px 46px;
+    mask-image:radial-gradient(circle at 50% 30%,#000 30%,transparent 90%);
+  }
+  .bg-lines{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.5}
+  .bg-lines path{fill:none;stroke:var(--copper);stroke-width:1.2;opacity:.18;
+    stroke-dasharray:6 14;animation:dash 9s linear infinite}
+  .bg-lines path:nth-child(2){stroke:var(--cyan);animation-duration:13s;animation-direction:reverse}
+  .bg-lines path:nth-child(3){animation-duration:17s}
+  @keyframes dash{to{stroke-dashoffset:-400}}
+
+  /* ---------- layout ---------- */
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 22px}
+  section{position:relative;padding:84px 0}
+  a{color:inherit}
+
+  /* ---------- nav ---------- */
+  header.nav{position:fixed;top:0;left:0;right:0;z-index:50;
+    backdrop-filter:blur(10px);
+    background:linear-gradient(180deg,rgba(8,22,30,.92),rgba(8,22,30,.62));
+    border-bottom:1px solid var(--line);
+  }
+  .nav-in{max-width:var(--maxw);margin:0 auto;padding:12px 22px;
+    display:flex;align-items:center;gap:18px;justify-content:space-between}
+  .brand{display:flex;align-items:center;gap:12px;font-family:var(--display);
+    font-weight:800;letter-spacing:.5px;font-size:14px}
+  .brand .mark{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;
+    background:conic-gradient(from 200deg,var(--copper),var(--cyan),var(--copper));
+    color:#06141b;font-weight:900;font-size:15px;box-shadow:0 0 0 1px rgba(255,255,255,.08) inset}
+  .brand small{display:block;font-family:var(--body);font-weight:600;color:var(--muted);
+    font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase}
+  nav.links{display:flex;gap:4px;flex-wrap:wrap}
+  nav.links a{font-size:13px;font-weight:600;color:var(--muted);text-decoration:none;
+    padding:8px 12px;border-radius:9px;transition:.2s;position:relative}
+  nav.links a:hover{color:var(--ink);background:rgba(86,207,225,.08)}
+  nav.links a.active{color:var(--copper-2)}
+  nav.links a.active::after{content:"";position:absolute;left:12px;right:12px;bottom:3px;height:2px;
+    background:var(--copper);border-radius:2px}
+  .progress{position:absolute;left:0;bottom:-1px;height:2px;width:0;
+    background:linear-gradient(90deg,var(--cyan),var(--copper));transition:width .1s}
+  @media(max-width:820px){nav.links{display:none}}
+
+  /* ---------- hero ---------- */
+  .hero{padding-top:140px;padding-bottom:30px}
+  .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:46px;align-items:center}
+  @media(max-width:920px){.hero-grid{grid-template-columns:1fr;gap:30px}}
+  .chip{display:inline-flex;align-items:center;gap:9px;font-size:11.5px;font-weight:700;
+    letter-spacing:2px;text-transform:uppercase;color:var(--cyan-2);
+    border:1px solid var(--line);padding:7px 13px;border-radius:999px;background:rgba(86,207,225,.06)}
+  .chip .dot{width:7px;height:7px;border-radius:50%;background:var(--good);
+    box-shadow:0 0 0 0 rgba(95,211,138,.6);animation:pulse 2s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(95,211,138,.5)}70%{box-shadow:0 0 0 9px rgba(95,211,138,0)}100%{box-shadow:0 0 0 0 rgba(95,211,138,0)}}
+  h1.title{font-family:var(--display);font-weight:900;line-height:.98;letter-spacing:-1px;
+    font-size:clamp(38px,6.2vw,76px);margin:20px 0 0}
+  h1.title .l2{color:var(--copper);font-style:italic;font-weight:800}
+  h1.title .l3{display:block;color:var(--ink)}
+  h1.title .accent{position:relative;white-space:nowrap}
+  h1.title .accent::after{content:"";position:absolute;left:0;right:0;bottom:6px;height:12px;
+    background:rgba(86,207,225,.22);z-index:-1;transform:skewX(-8deg)}
+  .lead{margin-top:22px;max-width:540px;color:var(--muted);font-size:17px}
+  .lead b{color:var(--ink);font-weight:700}
+  .meta{margin-top:26px;display:flex;flex-wrap:wrap;gap:10px}
+  .meta .tag{font-size:12.5px;font-weight:600;color:var(--muted);
+    border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--panel)}
+  .meta .tag b{color:var(--copper-2)}
+  .cta{margin-top:30px;display:flex;gap:14px;flex-wrap:wrap}
+  .btn{font-family:var(--body);font-weight:700;font-size:14.5px;cursor:pointer;border:none;
+    padding:14px 22px;border-radius:12px;text-decoration:none;display:inline-flex;align-items:center;gap:9px;
+    transition:transform .15s, box-shadow .2s, background .2s}
+  .btn-primary{background:linear-gradient(120deg,var(--copper),var(--copper-2));color:#231206;
+    box-shadow:0 10px 30px -10px rgba(239,154,91,.7)}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 16px 36px -10px rgba(239,154,91,.8)}
+  .btn-ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+  .btn-ghost:hover{border-color:var(--cyan);color:var(--cyan-2);transform:translateY(-2px)}
+
+  /* hero lab window */
+  .labwin{position:relative;border-radius:22px;overflow:hidden;border:1px solid var(--line);
+    background:linear-gradient(180deg,var(--panel),#0b212c);
+    box-shadow:0 30px 70px -30px rgba(0,0,0,.8)}
+  .labwin .bar{display:flex;align-items:center;justify-content:space-between;
+    padding:11px 16px;border-bottom:1px solid var(--line);background:rgba(0,0,0,.18)}
+  .labwin .bar .ttl{font-family:var(--display);font-size:11px;letter-spacing:2px;color:var(--cyan-2);font-weight:600}
+  .labwin .bar .live{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--muted);font-weight:600}
+  .labwin .bar .live i{width:8px;height:8px;border-radius:50%;background:var(--pos);animation:pulse 1.6s infinite}
+  #heroCanvas{display:block;width:100%;height:340px;background:
+    radial-gradient(120% 120% at 50% 0%,rgba(86,207,225,.06),transparent 60%)}
+  .labwin .legend{display:flex;gap:16px;flex-wrap:wrap;padding:12px 16px;border-top:1px solid var(--line);
+    font-size:12px;color:var(--muted);align-items:center;justify-content:space-between}
+  .legend .keys{display:flex;gap:14px;flex-wrap:wrap}
+  .legend .k{display:flex;align-items:center;gap:7px}
+  .swatch{width:12px;height:12px;border-radius:50%}
+  .swatch.pos{background:var(--pos)}.swatch.neg{background:var(--neg)}
+  .mini-btn{font-family:var(--body);font-weight:700;font-size:12px;cursor:pointer;color:var(--cyan-2);
+    background:rgba(86,207,225,.08);border:1px solid var(--line);border-radius:8px;padding:6px 11px;transition:.2s}
+  .mini-btn:hover{background:rgba(86,207,225,.18);border-color:var(--cyan)}
+
+  /* ---------- marquee ---------- */
+  .strip{border-block:1px solid var(--line);background:rgba(0,0,0,.22);overflow:hidden;
+    padding:14px 0;margin-top:46px;position:relative}
+  .strip .track{display:flex;gap:48px;width:max-content;animation:scroll 28s linear infinite;white-space:nowrap}
+  .strip:hover .track{animation-play-state:paused}
+  @keyframes scroll{to{transform:translateX(-50%)}}
+  .strip .item{font-family:var(--display);font-weight:600;font-size:15px;color:var(--muted);
+    display:flex;align-items:center;gap:14px}
+  .strip .item em{color:var(--copper-2);font-style:normal}
+  .strip .item .sep{color:var(--cyan);opacity:.6}
+
+  /* ---------- section heads ---------- */
+  .sec-head{display:flex;align-items:flex-end;gap:22px;margin-bottom:38px;flex-wrap:wrap}
+  .sec-num{font-family:var(--display);font-weight:900;font-size:clamp(54px,9vw,108px);line-height:.8;
+    color:transparent;-webkit-text-stroke:1.5px var(--line);letter-spacing:-2px}
+  .sec-head .txt h2{font-family:var(--display);font-weight:800;font-size:clamp(24px,3.4vw,38px);
+    letter-spacing:-.5px;line-height:1.05}
+  .sec-head .txt p{color:var(--muted);max-width:560px;margin-top:8px;font-size:15.5px}
+  .sec-head .txt .kicker{font-size:12px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;
+    color:var(--cyan-2);margin-bottom:8px;display:block}
+
+  /* ---------- cards & grids ---------- */
+  .grid{display:grid;gap:18px}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g2{grid-template-columns:repeat(2,1fr)}
+  @media(max-width:880px){.g3{grid-template-columns:1fr}.g2{grid-template-columns:1fr}}
+  .card{background:linear-gradient(180deg,var(--panel),var(--panel-2));border:1px solid var(--line);
+    border-radius:var(--radius);padding:24px;position:relative;transition:transform .25s,border-color .25s,box-shadow .25s}
+  .card:hover{transform:translateY(-4px);border-color:rgba(239,154,91,.5);
+    box-shadow:0 24px 50px -28px rgba(239,154,91,.45)}
+  .card .ico{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-size:22px;
+    background:rgba(86,207,225,.1);border:1px solid var(--line);margin-bottom:14px}
+  .card h3{font-family:var(--display);font-weight:700;font-size:17px;margin-bottom:8px}
+  .card p{color:var(--muted);font-size:14.5px}
+  .card .cut{position:absolute;top:0;right:0;width:26px;height:26px;background:var(--bg);
+    clip-path:polygon(100% 0,0 0,100% 100%)}
+
+  /* formula block */
+  .formula{font-family:var(--display);font-weight:600;background:rgba(0,0,0,.28);border:1px dashed var(--line);
+    border-radius:14px;padding:18px 20px;margin:14px 0;font-size:clamp(18px,2.4vw,26px);
+    color:var(--gold);text-align:center;letter-spacing:.5px;position:relative;overflow:hidden}
+  .formula::before{content:"";position:absolute;inset:0;
+    background:linear-gradient(90deg,transparent,rgba(255,209,102,.06),transparent);
+    transform:translateX(-100%);animation:sheen 5s ease-in-out infinite}
+  @keyframes sheen{50%{transform:translateX(100%)}100%{transform:translateX(100%)}}
+  .formula small{display:block;font-family:var(--body);font-weight:600;color:var(--muted);
+    font-size:12.5px;margin-top:8px;letter-spacing:.3px}
+
+  /* simulator layout */
+  .sim{display:grid;grid-template-columns:1.25fr .9fr;gap:0;border:1px solid var(--line);
+    border-radius:22px;overflow:hidden;background:linear-gradient(180deg,var(--panel),#0b212c);
+    box-shadow:0 30px 70px -34px rgba(0,0,0,.8)}
+  @media(max-width:880px){.sim{grid-template-columns:1fr}}
+  .sim .stage{position:relative;border-right:1px solid var(--line);background:
+    radial-gradient(120% 100% at 50% 0%,rgba(86,207,225,.05),transparent 60%)}
+  @media(max-width:880px){.sim .stage{border-right:none;border-bottom:1px solid var(--line)}}
+  .sim canvas{display:block;width:100%;height:380px}
+  .sim .panel{padding:22px;display:flex;flex-direction:column;gap:16px}
+  .ctrl{display:flex;flex-direction:column;gap:7px}
+  .ctrl .row{display:flex;justify-content:space-between;align-items:baseline}
+  .ctrl label{font-size:13px;font-weight:700;color:var(--ink)}
+  .ctrl .val{font-family:var(--display);font-weight:600;font-size:14px;color:var(--copper-2)}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:6px;
+    background:linear-gradient(90deg,var(--cyan),var(--copper));outline:none;cursor:pointer}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;
+    background:#fff;border:3px solid var(--copper);cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+  input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;
+    border:3px solid var(--copper);cursor:pointer}
+  .toggles{display:flex;gap:8px;flex-wrap:wrap}
+  .tg{font-family:var(--body);font-weight:700;font-size:12.5px;cursor:pointer;color:var(--muted);
+    border:1px solid var(--line);background:rgba(0,0,0,.2);border-radius:9px;padding:8px 12px;transition:.18s;flex:1;text-align:center}
+  .tg.on{color:#06141b;background:var(--cyan);border-color:var(--cyan)}
+  .tg.copper.on{background:var(--copper);border-color:var(--copper)}
+  .readout{background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .readout .big{font-family:var(--display);font-weight:800;font-size:30px;color:var(--gold);line-height:1}
+  .readout .big span{font-size:14px;color:var(--muted);font-weight:600}
+  .readout .eq{font-size:12.5px;color:var(--muted);margin-top:6px;font-family:var(--body)}
+  .readout .eq b{color:var(--cyan-2)}
+
+  /* medical callout */
+  .med{display:flex;gap:14px;align-items:flex-start;background:linear-gradient(120deg,rgba(239,154,91,.12),rgba(86,207,225,.06));
+    border:1px solid rgba(239,154,91,.35);border-left:4px solid var(--copper);border-radius:14px;padding:16px 18px;margin-top:22px}
+  .med .em{font-size:26px;line-height:1}
+  .med h4{font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:1px;text-transform:uppercase;
+    color:var(--copper-2);margin-bottom:5px}
+  .med p{color:var(--ink);font-size:14px;opacity:.92}
+
+  /* rule schematic */
+  .rulebox{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;
+    background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:18px}
+  @media(max-width:560px){.rulebox{grid-template-columns:1fr}}
+  .rulebox svg{display:block}
+  .rulebox p{font-size:14px;color:var(--muted)}
+  .rulebox p b{color:var(--ink)}
+
+  /* comparison table */
+  table.cmp{width:100%;border-collapse:collapse;font-size:14px;background:var(--panel);
+    border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  table.cmp th,table.cmp td{padding:14px 16px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+  table.cmp th{font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.5px;
+    background:rgba(0,0,0,.25);color:var(--cyan-2)}
+  table.cmp td:first-child{font-weight:700;color:var(--copper-2);white-space:nowrap}
+  table.cmp tr:last-child td{border-bottom:none}
+  table.cmp .f{font-family:var(--display);color:var(--gold);font-weight:600}
+
+  /* quiz */
+  .quiz-wrap{max-width:760px;margin:0 auto}
+  .qbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+  .qdots{display:flex;gap:8px}
+  .qdots i{width:11px;height:11px;border-radius:50%;background:var(--line);transition:.3s}
+  .qdots i.cur{background:var(--cyan);transform:scale(1.25)}
+  .qdots i.ok{background:var(--good)}.qdots i.no{background:var(--bad)}
+  .qcard{background:linear-gradient(180deg,var(--panel),var(--panel-2));border:1px solid var(--line);
+    border-radius:20px;padding:28px}
+  .qcard .qnum{font-size:12px;font-weight:700;letter-spacing:2px;color:var(--cyan-2);text-transform:uppercase}
+  .qcard .qtext{font-family:var(--display);font-weight:600;font-size:20px;margin:10px 0 20px;line-height:1.3}
+  .opts{display:flex;flex-direction:column;gap:10px}
+  .opt{font-family:var(--body);font-weight:600;font-size:15px;text-align:left;cursor:pointer;
+    border:1px solid var(--line);background:rgba(0,0,0,.2);color:var(--ink);border-radius:12px;
+    padding:14px 16px;transition:.18s;display:flex;align-items:center;gap:12px}
+  .opt:hover:not(:disabled){border-color:var(--cyan);background:rgba(86,207,225,.07);transform:translateX(3px)}
+  .opt .mk{width:24px;height:24px;border-radius:7px;border:1.5px solid var(--line);display:grid;place-items:center;
+    font-size:13px;flex:none;transition:.18s}
+  .opt.correct{border-color:var(--good);background:rgba(95,211,138,.12)}
+  .opt.correct .mk{background:var(--good);border-color:var(--good);color:#06141b}
+  .opt.wrong{border-color:var(--bad);background:rgba(255,107,107,.1)}
+  .opt.wrong .mk{background:var(--bad);border-color:var(--bad);color:#230606}
+  .opt:disabled{cursor:default}
+  .explain{margin-top:16px;font-size:14px;color:var(--muted);border-top:1px dashed var(--line);padding-top:14px;display:none}
+  .explain.show{display:block;animation:fade .3s}
+  .explain b{color:var(--cyan-2)}
+  .qnav{display:flex;justify-content:space-between;align-items:center;margin-top:20px}
+  .score{font-family:var(--display);font-weight:800;font-size:18px;color:var(--gold)}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  /* tooltip */
+  .tip{border-bottom:1.5px dotted var(--cyan);cursor:help;position:relative;color:var(--cyan-2);font-weight:600}
+  .tip:hover::after{content:attr(data-tip);position:absolute;left:50%;bottom:135%;transform:translateX(-50%);
+    width:max-content;max-width:240px;background:#06141b;color:var(--ink);font-weight:500;font-size:12.5px;
+    padding:9px 12px;border-radius:10px;border:1px solid var(--line);box-shadow:0 12px 30px -10px #000;
+    z-index:30;line-height:1.45;white-space:normal}
+  .tip:hover::before{content:"";position:absolute;left:50%;bottom:125%;transform:translateX(-50%);
+    border:6px solid transparent;border-top-color:#06141b;z-index:30}
+
+  /* footer */
+  footer{border-top:1px solid var(--line);background:rgba(0,0,0,.25);padding:54px 0 40px;margin-top:30px}
+  .foot{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap;align-items:center}
+  .teacher{display:flex;align-items:center;gap:16px}
+  .teacher .ava{width:62px;height:62px;border-radius:16px;display:grid;place-items:center;
+    font-family:var(--display);font-weight:900;font-size:22px;color:#06141b;
+    background:conic-gradient(from 140deg,var(--copper),var(--gold),var(--cyan),var(--copper));
+    box-shadow:0 0 0 1px rgba(255,255,255,.1) inset}
+  .teacher .nm{font-family:var(--display);font-weight:700;font-size:17px}
+  .teacher .rl{color:var(--muted);font-size:13.5px}
+  .foot .cr{color:var(--faint);font-size:12.5px;text-align:right}
+
+  /* reveal */
+  .reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+  .reveal.in{opacity:1;transform:none}
+  .reveal.d1{transition-delay:.08s}.reveal.d2{transition-delay:.16s}.reveal.d3{transition-delay:.24s}
+</style>
+</head>
+<body>
+<div class="bg-fx"></div>
+<div class="bg-grid"></div>
+<svg class="bg-lines" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <path d="M-50 250 C 300 120, 500 380, 760 250 S 1200 120, 1500 250"/>
+  <path d="M-50 480 C 320 620, 520 360, 780 500 S 1180 640, 1500 480"/>
+  <path d="M-50 700 C 300 560, 540 820, 800 700 S 1200 560, 1500 700"/>
+</svg>
+
+<!-- NAV -->
+<header class="nav">
+  <div class="nav-in">
+    <div class="brand">
+      <div class="mark">B⃗</div>
+      <div>МАГНЕТИЗМ<small>фізика · 1 курс</small></div>
+    </div>
+    <nav class="links" id="navlinks">
+      <a href="#recap">Повторення</a>
+      <a href="#ampere">Сила Ампера</a>
+      <a href="#lorentz">Сила Лоренца</a>
+      <a href="#motor">Двигуни</a>
+      <a href="#compare">Порівняння</a>
+      <a href="#quiz">Тест</a>
+    </nav>
+  </div>
+  <div class="progress" id="progress"></div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="reveal">
+      <span class="chip"><span class="dot"></span>Медичний коледж · інтерактивний урок</span>
+      <h1 class="title">
+        Магнітне поле<br>
+        <span class="l2">рухає</span> <span class="accent">струм</span><br>
+        <span class="l3">і заряди.</span>
+      </h1>
+      <p class="lead">
+        Чому рамка зі струмом обертається, як частинка «закручується» в колі і де це рятує життя в лікарні —
+        від <b>МРТ</b> до апаратів штучного кровообігу. Усе можна <b>посмикати за повзунки</b> просто зараз.
+      </p>
+      <div class="meta">
+        <span class="tag">Предмет: <b>Фізика</b></span>
+        <span class="tag">Тема: <b>Сили Ампера та Лоренца</b></span>
+        <span class="tag">Викладач: <b>Анікушин Р. С.</b></span>
+      </div>
+      <div class="cta">
+        <a href="#ampere" class="btn btn-primary">До симуляторів ↓</a>
+        <a href="#quiz" class="btn btn-ghost">Пройти тест →</a>
+      </div>
+    </div>
+
+    <div class="labwin reveal d1">
+      <div class="bar">
+        <span class="ttl">ЛАБОРАТОРІЯ · B⃗ у сторінку</span>
+        <span class="live"><i></i>частинки в полі</span>
+      </div>
+      <canvas id="heroCanvas"></canvas>
+      <div class="legend">
+        <div class="keys">
+          <span class="k"><span class="swatch pos"></span>заряд «+»</span>
+          <span class="k"><span class="swatch neg"></span>заряд «−»</span>
+        </div>
+        <button class="mini-btn" id="flipHero">Перевернути B⃗</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- formula marquee -->
+  <div class="strip">
+    <div class="track" id="track">
+      <span class="item"><em>F = B·I·L·sinα</em><span class="sep">◆</span>сила Ампера</span>
+      <span class="item"><em>F = q·v·B·sinα</em><span class="sep">◆</span>сила Лоренца</span>
+      <span class="item"><em>r = m·v / (q·B)</em><span class="sep">◆</span>радіус траєкторії</span>
+      <span class="item"><em>M = B·I·S·sinα</em><span class="sep">◆</span>обертальний момент</span>
+      <span class="item"><em>правило лівої руки</em><span class="sep">◆</span>напрямок сили</span>
+      <!-- duplicate for seamless loop -->
+      <span class="item"><em>F = B·I·L·sinα</em><span class="sep">◆</span>сила Ампера</span>
+      <span class="item"><em>F = q·v·B·sinα</em><span class="sep">◆</span>сила Лоренца</span>
+      <span class="item"><em>r = m·v / (q·B)</em><span class="sep">◆</span>радіус траєкторії</span>
+      <span class="item"><em>M = B·I·S·sinα</em><span class="sep">◆</span>обертальний момент</span>
+      <span class="item"><em>правило лівої руки</em><span class="sep">◆</span>напрямок сили</span>
+    </div>
+  </div>
+</section>
+
+<!-- RECAP -->
+<section id="recap">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-num">00</div>
+      <div class="txt">
+        <span class="kicker">швидке повторення</span>
+        <h2>Що таке магнітне поле і як його «бачити»</h2>
+        <p>Перш ніж рахувати сили — згадаємо мову, якою описують поле. Це база для всього уроку.</p>
+      </div>
+    </div>
+    <div class="grid g3">
+      <div class="card reveal"><span class="cut"></span>
+        <div class="ico">🧲</div>
+        <h3>Магнітна індукція B⃗</h3>
+        <p>Векторна величина, що характеризує поле. Одиниця — <span class="tip" data-tip="1 Тл — поле, в якого на провідник довжиною 1 м зі струмом 1 А діє сила 1 Н (за умови перпендикулярності).">Тесла (Тл)</span>. Чим густіші лінії — тим сильніше поле.</p>
+      </div>
+      <div class="card reveal d1"><span class="cut"></span>
+        <div class="ico">🌀</div>
+        <h3>Лінії поля</h3>
+        <p>Замкнені криві, що виходять із <b style="color:var(--pos)">N</b> і входять у <b style="color:var(--neg)">S</b>. Дотична до лінії — напрямок B⃗ у точці.</p>
+      </div>
+      <div class="card reveal d2"><span class="cut"></span>
+        <div class="ico">🔩</div>
+        <h3>Правило свердлика</h3>
+        <p>Якщо обертати свердлик за напрямком струму, його поступальний рух покаже напрямок ліній поля навколо провідника.</p>
+      </div>
+    </div>
+
+    <div class="rulebox reveal">
+      <svg width="150" height="150" viewBox="0 0 150 150" aria-label="Правило лівої руки">
+        <defs>
+          <marker id="ah-c" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#56cfe1"/></marker>
+          <marker id="ah-o" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#ef9a5b"/></marker>
+          <marker id="ah-y" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#ffd166"/></marker>
+        </defs>
+        <circle cx="75" cy="78" r="34" fill="rgba(86,207,225,.06)" stroke="#1f4658"/>
+        <!-- B into palm -->
+        <line x1="75" y1="20" x2="75" y2="62" stroke="#56cfe1" stroke-width="3" marker-end="url(#ah-c)"/>
+        <text x="86" y="34" fill="#56cfe1" font-family="Unbounded" font-size="13" font-weight="700">B⃗</text>
+        <!-- I four fingers -->
+        <line x1="40" y1="92" x2="108" y2="92" stroke="#ef9a5b" stroke-width="3" marker-end="url(#ah-o)"/>
+        <text x="112" y="96" fill="#ef9a5b" font-family="Unbounded" font-size="13" font-weight="700">I / v⃗</text>
+        <!-- F thumb -->
+        <line x1="75" y1="112" x2="75" y2="138" stroke="#ffd166" stroke-width="3" marker-end="url(#ah-y)"/>
+        <text x="84" y="138" fill="#ffd166" font-family="Unbounded" font-size="13" font-weight="700">F⃗</text>
+        <text x="75" y="82" text-anchor="middle" fill="#93b3bd" font-family="Manrope" font-size="9">долоня</text>
+      </svg>
+      <p><b style="color:var(--gold)">Правило лівої руки.</b> Розташуйте ліву долоню так, щоб лінії <b style="color:var(--cyan-2)">B⃗</b> входили в неї, а чотири витягнені пальці вказували напрямок <b style="color:var(--copper-2)">струму</b> (для «+» заряду — швидкості). Тоді відставлений на 90° великий палець покаже напрямок <b style="color:var(--gold)">сили</b>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- AMPERE -->
+<section id="ampere">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-num">01</div>
+      <div class="txt">
+        <span class="kicker">провідник зі струмом</span>
+        <h2>Сила Ампера</h2>
+        <p>Магнітне поле штовхає провідник, яким тече струм. Саме ця сила змушує обертатися рамку двигуна і відхилятися стрілку приладу.</p>
+      </div>
+    </div>
+
+    <div class="grid g2 reveal">
+      <div>
+        <p style="color:var(--muted)">Модуль сили, що діє на ділянку провідника довжиною <b style="color:var(--ink)">L</b> зі струмом <b style="color:var(--ink)">I</b> в однорідному полі <b style="color:var(--ink)">B</b>:</p>
+        <div class="formula">F = B · I · L · sin α
+          <small>α — кут між напрямком струму та вектором B⃗</small>
+        </div>
+        <p style="color:var(--muted);margin-top:10px">У векторній формі: <b style="color:var(--gold)">F⃗ = I·[L⃗ × B⃗]</b>. Сила максимальна, коли провідник ⟂ полю (α = 90°), і дорівнює нулю, коли струм тече вздовж ліній поля (α = 0°).</p>
+      </div>
+      <div>
+        <p style="color:var(--muted)">Напрямок сили — за <span class="tip" data-tip="Дивись схему лівої руки вище: B⃗ у долоню, пальці за струмом, великий палець — сила.">правилом лівої руки</span>. У симуляторі праворуч провідник показано в перерізі: <b style="color:var(--ink)">⊙</b> — струм «до нас», <b style="color:var(--ink)">⊗</b> — «від нас».</p>
+        <div class="formula" style="font-size:18px;color:var(--cyan-2)">⊙ × B⃗→  ⇒  F⃗ ↑
+          <small>струм до нас + поле вправо = сила вгору</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- simulator -->
+    <div class="sim reveal" style="margin-top:26px">
+      <div class="stage"><canvas id="ampCanvas"></canvas></div>
+      <div class="panel">
+        <div class="ctrl">
+          <div class="row"><label>Магнітна індукція B</label><span class="val" id="aBv">1.0 Тл</span></div>
+          <input type="range" id="aB" min="0.2" max="2" step="0.1" value="1">
+        </div>
+        <div class="ctrl">
+          <div class="row"><label>Струм I</label><span class="val" id="aIv">5.0 А</span></div>
+          <input type="range" id="aI" min="0" max="10" step="0.5" value="5">
+        </div>
+        <div class="ctrl">
+          <div class="row"><label>Довжина L</label><span class="val" id="aLv">0.40 м</span></div>
+          <input type="range" id="aL" min="0.2" max="1" step="0.05" value="0.4">
+        </div>
+        <div class="ctrl">
+          <div class="row"><label>Кут α</label><span class="val" id="aAv">90°</span></div>
+          <input type="range" id="aA" min="0" max="90" step="5" value="90">
+        </div>
+        <div class="toggles">
+          <button class="tg copper on" id="aCur">Струм ⊙ (до нас)</button>
+          <button class="tg on" id="aBdir">Поле → (N ліворуч)</button>
+        </div>
+        <button class="btn btn-primary" id="aKick" style="justify-content:center">⚡ Поштовх провіднику</button>
+        <div class="readout">
+          <div class="big" id="aF">2.00 <span>Н</span></div>
+          <div class="eq">F = <b id="aEq">1.0·5.0·0.40·sin90°</b></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="med reveal">
+      <span class="em">🩺</span>
+      <div>
+        <h4>Медичний контекст</h4>
+        <p>Сила Ампера — це «м'яз» електромагнітних клапанів апаратів ШВЛ, дозаторів інфузійних насосів і магнітних хірургічних маніпуляторів. У магнітогідродинамічних насосах деяких апаратів штучного кровообігу саме вона проштовхує рідину без рухомих деталей.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LORENTZ -->
+<section id="lorentz">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-num">02</div>
+      <div class="txt">
+        <span class="kicker">рухомі заряди</span>
+        <h2>Сила Лоренца</h2>
+        <p>Струм — це впорядкований рух зарядів. Тому поле діє й на кожну окрему частинку, що летить крізь нього.</p>
+      </div>
+    </div>
+
+    <div class="grid g2 reveal">
+      <div>
+        <p style="color:var(--muted)">Сила, що діє на заряд <b style="color:var(--ink)">q</b>, який рухається зі швидкістю <b style="color:var(--ink)">v</b> у полі <b style="color:var(--ink)">B</b>:</p>
+        <div class="formula">F = q · v · B · sin α
+          <small>векторно: F⃗ = q·[v⃗ × B⃗]</small>
+        </div>
+        <p style="color:var(--muted);margin-top:10px">Сила Лоренца завжди ⟂ швидкості, тому <b style="color:var(--ink)">не виконує роботи</b> — вона лише змінює напрямок руху, а не модуль швидкості.</p>
+      </div>
+      <div>
+        <p style="color:var(--muted)">Якщо частинка влітає ⟂ до однорідного поля, вона рухається <b style="color:var(--ink)">по колу</b>. Радіус і період:</p>
+        <div class="formula">r = m·v / (q·B) &nbsp;·&nbsp; T = 2π·m / (q·B)
+          <small>важча частинка — ширше коло; сильніше поле — вужче</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="sim reveal" style="margin-top:26px">
+      <div class="stage"><canvas id="lorCanvas"></canvas></div>
+      <div class="panel">
+        <div class="ctrl">
+          <div class="row"><label>Магнітна індукція B</label><span class="val" id="lBv">1.0 Тл</span></div>
+          <input type="range" id="lB" min="0.2" max="2" step="0.1" value="1">
+        </div>
+        <div class="ctrl">
+          <div class="row"><label>Швидкість v</label><span class="val" id="lVv">4.0 ум.од.</span></div>
+          <input type="range" id="lV" min="1" max="8" step="0.5" value="4">
+        </div>
+        <div class="toggles">
+          <button class="tg copper on" id="lPos">Протон (+)</button>
+          <button class="tg" id="lNeg">Електрон (−)</button>
+        </div>
+        <div class="toggles">
+          <button class="btn btn-primary" id="lLaunch" style="flex:1;justify-content:center">▶ Запустити частинку</button>
+          <button class="mini-btn" id="lClear">Очистити</button>
+        </div>
+        <p style="font-size:12.5px;color:var(--faint)">Підказка: клік по полю теж запускає частинку з точки кліку.</p>
+        <div class="readout">
+          <div class="big" id="lR">— <span>радіус r</span></div>
+          <div class="eq">період T = 2π·m/(q·B) ≈ <b id="lT">—</b> ум.од. &nbsp;·&nbsp; траєкторія: <b id="lShape">коло</b></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="med reveal">
+      <span class="em">🩺</span>
+      <div>
+        <h4>Чому це важливо медику</h4>
+        <p><b>МРТ</b> тримає протони тіла в потужному полі; <b>мас-спектрометрія</b> розділяє ізотопи за радіусом r = mv/qB; <b>циклотрон</b> розганяє заряди по спіралі, щоб наробити ізотопів (напр. ¹⁸F) для ПЕТ-діагностики. Усюди — одна й та сама сила Лоренца.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MOTOR -->
+<section id="motor">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-num">03</div>
+      <div class="txt">
+        <span class="kicker">від сили до обертання</span>
+        <h2>Принцип дії електродвигуна</h2>
+        <p>Рамка зі струмом у полі — це дві сили Ампера на протилежних сторонах. Вони створюють пару, що обертає рамку.</p>
+      </div>
+    </div>
+
+    <div class="grid g2 reveal">
+      <div>
+        <p style="color:var(--muted)">Обертальний момент рамки площею <b style="color:var(--ink)">S</b> зі струмом <b style="color:var(--ink)">I</b>:</p>
+        <div class="formula">M = B · I · S · sin α
+          <small>α — кут між нормаллю до рамки та B⃗</small>
+        </div>
+        <p style="color:var(--muted);margin-top:10px">Без <span class="tip" data-tip="Напівкільце, що кожні півоберта міняє напрямок струму в рамці, щоб момент не змінював знак і обертання було безперервним.">колектора</span> рамка лише гойдалася б біля положення рівноваги. Колектор зі щітками перемикає струм кожні півоберта — і обертання стає безперервним.</p>
+      </div>
+      <div>
+        <p style="color:var(--muted)">На схемі праворуч: червона та синя сторони рамки — це провідники зі струмом у різні боки. Сили Ампера на них напрямлені протилежно і крутять рамку. Колір сторін міняється в момент перемикання колектора.</p>
+        <div class="formula" style="font-size:18px;color:var(--cyan-2)">ω ~ B · I
+          <small>більше поле чи струм — швидше обертання</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="sim reveal" style="margin-top:26px">
+      <div class="stage"><canvas id="motCanvas"></canvas></div>
+      <div class="panel">
+        <div class="ctrl">
+          <div class="row"><label>Струм у рамці I</label><span class="val" id="mIv">5.0 А</span></div>
+          <input type="range" id="mI" min="0" max="10" step="0.5" value="5">
+        </div>
+        <div class="ctrl">
+          <div class="row"><label>Поле магнітів B</label><span class="val" id="mBv">1.0 Тл</span></div>
+          <input type="range" id="mB" min="0.2" max="2" step="0.1" value="1">
+        </div>
+        <div class="toggles">
+          <button class="tg copper on" id="mRun">⏸ Пауза / ▶ Пуск</button>
+        </div>
+        <div class="readout">
+          <div class="big" id="mW">— <span>об/хв (ум.)</span></div>
+          <div class="eq">момент M ∝ B·I·S·sinα = <b id="mM">—</b> &nbsp;·&nbsp; колектор: <b id="mCom">контакт A</b></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="med reveal">
+      <span class="em">🩺</span>
+      <div>
+        <h4>Двигуни в клініці</h4>
+        <p>Стоматологічні та хірургічні бормашини, інфузійні й перистальтичні насоси, компресори апаратів ШВЛ, приводи лікарняних ліжок і помпи охолодження томографів — усюди працює той самий принцип: струм у полі перетворюється на обертання.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPARE -->
+<section id="compare">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-num">04</div>
+      <div class="txt">
+        <span class="kicker">шпаргалка</span>
+        <h2>Ампера проти Лоренца — поруч</h2>
+        <p>Дві сили, одна природа. Сила Ампера — це сумарна дія сил Лоренца на всі рухомі заряди провідника.</p>
+      </div>
+    </div>
+    <div class="reveal" style="overflow-x:auto">
+      <table class="cmp">
+        <thead><tr><th>Параметр</th><th>Сила Ампера</th><th>Сила Лоренца</th></tr></thead>
+        <tbody>
+          <tr><td>Діє на</td><td>провідник зі струмом</td><td>окрему рухому заряджену частинку</td></tr>
+          <tr><td>Формула</td><td class="f">F = B·I·L·sinα</td><td class="f">F = q·v·B·sinα</td></tr>
+          <tr><td>Напрямок</td><td>правило лівої руки</td><td>правило лівої руки (для «−» — навпаки)</td></tr>
+          <tr><td>Робота сили</td><td>може виконувати (рухає провідник)</td><td>завжди 0 (⟂ швидкості)</td></tr>
+          <tr><td>Результат</td><td>поступальний рух / обертання рамки</td><td>коло або гвинтова лінія</td></tr>
+          <tr><td>Застосування</td><td>двигуни, гучномовці, прилади</td><td>МРТ, циклотрони, мас-спектрометри</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- QUIZ -->
+<section id="quiz">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-num">05</div>
+      <div class="txt">
+        <span class="kicker">перевір себе</span>
+        <h2>Міні-тест з миттєвим розбором</h2>
+        <p>6 запитань. Після відповіді одразу побачите пояснення. Наприкінці — ваш бал.</p>
+      </div>
+    </div>
+    <div class="quiz-wrap reveal">
+      <div class="qbar">
+        <div class="qdots" id="qdots"></div>
+        <div class="score" id="qscore">0 / 0</div>
+      </div>
+      <div class="qcard" id="qcard"></div>
+      <div class="qnav">
+        <button class="btn btn-ghost" id="qPrev">← Назад</button>
+        <button class="btn btn-primary" id="qNext">Далі →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot">
+    <div class="teacher">
+      <div class="ava">РА</div>
+      <div>
+        <div class="nm">Анікушин Роман Сергійович</div>
+        <div class="rl">викладач фізики та астрономії · підготував навчальний матеріал</div>
+      </div>
+    </div>
+    <div class="cr">
+      Фізика · 1 курс медичного коледжу<br>
+      Тема: «Сила Ампера. Сила Лоренца. Електродвигуни» · 2026
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ============ helpers ============ */
+function fit(canvas){
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  const r=canvas.getBoundingClientRect();
+  canvas.width=Math.max(1,r.width*dpr);
+  canvas.height=Math.max(1,r.height*dpr);
+  const ctx=canvas.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  return {ctx,w:r.width,h:r.height};
+}
+function vis(el){ // returns running flag object toggled by IntersectionObserver
+  const o={on:false};
+  new IntersectionObserver(e=>{o.on=e[0].isIntersecting},{threshold:.05}).observe(el);
+  return o;
+}
+function arrow(ctx,x,y,dx,dy,color,wd=3,head=9){
+  const len=Math.hypot(dx,dy); if(len<1)return;
+  ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=wd;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+dx,y+dy);ctx.stroke();
+  const a=Math.atan2(dy,dx);
+  ctx.beginPath();ctx.moveTo(x+dx,y+dy);
+  ctx.lineTo(x+dx-head*Math.cos(a-0.4),y+dy-head*Math.sin(a-0.4));
+  ctx.lineTo(x+dx-head*Math.cos(a+0.4),y+dy-head*Math.sin(a+0.4));
+  ctx.closePath();ctx.fill();
+}
+function dotGrid(ctx,w,h,gap,alpha){ // ⊗ into page markers
+  ctx.fillStyle=`rgba(86,207,225,${alpha})`;
+  ctx.strokeStyle=`rgba(86,207,225,${alpha*1.4})`;ctx.lineWidth=1;
+  for(let x=gap/2;x<w;x+=gap)for(let y=gap/2;y<h;y+=gap){
+    ctx.beginPath();ctx.arc(x,y,2.4,0,7);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x-2,y-2);ctx.lineTo(x+2,y+2);
+    ctx.moveTo(x+2,y-2);ctx.lineTo(x-2,y+2);ctx.stroke();
+  }
+}
+
+/* ============ HERO particles ============ */
+(function(){
+  const cv=document.getElementById('heroCanvas');const run=vis(cv);
+  let ctx,w,h,B=1,parts=[];
+  function resize(){({ctx,w,h}=fit(cv));}
+  resize();window.addEventListener('resize',resize);
+  function spawn(){
+    const sign=Math.random()<.5?1:-1;
+    const sp=1.2+Math.random()*1.6;const ang=Math.random()*Math.PI*2;
+    parts.push({x:Math.random()*w,y:Math.random()*h,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp,
+      sign,life:0,trail:[]});
+  }
+  for(let i=0;i<10;i++)spawn();
+  document.getElementById('flipHero').onclick=()=>{B*=-1;
+    document.querySelector('#heroCanvas').parentElement.querySelector('.ttl').textContent=
+      'ЛАБОРАТОРІЯ · B⃗ '+(B>0?'у сторінку':'зі сторінки');};
+  function step(){
+    if(run.on){
+      ctx.clearRect(0,0,w,h);
+      dotGrid(ctx,w,h,40,.10);
+      const k=0.018*B;
+      parts.forEach(p=>{
+        // a = (qB/m)(vy,-vx)  -> B into page convention
+        const ax=k*p.vy, ay=-k*p.vx;
+        p.vx+=ax;p.vy+=ay;p.x+=p.vx;p.y+=p.vy;p.life++;
+        p.trail.push([p.x,p.y]);if(p.trail.length>26)p.trail.shift();
+        if(p.x<-30||p.x>w+30||p.y<-30||p.y>h+30||p.life>600){Object.assign(p,{x:Math.random()*w,y:Math.random()*h,life:0,trail:[]});}
+        const col=p.sign>0?'255,93,82':'79,155,255';
+        ctx.strokeStyle=`rgba(${col},.5)`;ctx.lineWidth=2;ctx.beginPath();
+        p.trail.forEach((t,i)=>{i?ctx.lineTo(t[0],t[1]):ctx.moveTo(t[0],t[1]);});ctx.stroke();
+        ctx.fillStyle=`rgba(${col},1)`;ctx.shadowColor=`rgba(${col},.9)`;ctx.shadowBlur=12;
+        ctx.beginPath();ctx.arc(p.x,p.y,5,0,7);ctx.fill();ctx.shadowBlur=0;
+        ctx.fillStyle='#fff';ctx.font='bold 9px Manrope';ctx.textAlign='center';ctx.textBaseline='middle';
+        ctx.fillText(p.sign>0?'+':'−',p.x,p.y+.5);
+      });
+    }
+    requestAnimationFrame(step);
+  }
+  step();
+})();
+
+/* ============ AMPERE simulator ============ */
+(function(){
+  const cv=document.getElementById('ampCanvas');const run=vis(cv);
+  let ctx,w,h;
+  const S={B:1,I:5,L:.4,A:90,cur:1,bdir:1};
+  let cond={y:0,vy:0,active:false};
+  function resize(){({ctx,w,h}=fit(cv));cond.y=h/2;}
+  resize();window.addEventListener('resize',resize);
+  const $=id=>document.getElementById(id);
+  function upd(){
+    $('aBv').textContent=S.B.toFixed(1)+' Тл';
+    $('aIv').textContent=S.I.toFixed(1)+' А';
+    $('aLv').textContent=S.L.toFixed(2)+' м';
+    $('aAv').textContent=S.A+'°';
+    const F=S.B*S.I*S.L*Math.sin(S.A*Math.PI/180);
+    $('aF').innerHTML=F.toFixed(2)+' <span>Н</span>';
+    $('aEq').textContent=`${S.B.toFixed(1)}·${S.I.toFixed(1)}·${S.L.toFixed(2)}·sin${S.A}°`;
+    return F;
+  }
+  $('aB').oninput=e=>{S.B=+e.target.value;upd();};
+  $('aI').oninput=e=>{S.I=+e.target.value;upd();};
+  $('aL').oninput=e=>{S.L=+e.target.value;upd();};
+  $('aA').oninput=e=>{S.A=+e.target.value;upd();};
+  $('aCur').onclick=function(){S.cur*=-1;this.classList.toggle('on');
+    this.textContent='Струм '+(S.cur>0?'⊙ (до нас)':'⊗ (від нас)');};
+  $('aBdir').onclick=function(){S.bdir*=-1;this.classList.toggle('on');
+    this.textContent='Поле '+(S.bdir>0?'→ (N ліворуч)':'← (N праворуч)');};
+  $('aKick').onclick=()=>{cond.active=true;cond.vy=0;};
+  upd();
+  function draw(){
+    if(run.on){
+      ctx.clearRect(0,0,w,h);
+      const F=upd();
+      const cx=w/2;
+      // poles
+      const pw=46,ph=h-60;
+      const nLeft=S.bdir>0;
+      const lx=nLeft?24:w-24-pw, sx=nLeft?w-24-pw:24;
+      ctx.fillStyle='rgba(255,93,82,.85)';roundRect(ctx,lx,30,pw,ph,8);ctx.fill();
+      ctx.fillStyle='rgba(79,155,255,.85)';roundRect(ctx,sx,30,pw,ph,8);ctx.fill();
+      ctx.fillStyle='#fff';ctx.font='900 26px Unbounded';ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText('N',lx+pw/2,h/2);ctx.fillText('S',sx+pw/2,h/2);
+      // field lines horizontal
+      ctx.strokeStyle='rgba(86,207,225,.35)';ctx.lineWidth=1.5;
+      const dir=S.bdir>0?1:-1;
+      for(let y=70;y<h-40;y+=34){
+        const x0=nLeft?lx+pw+6:sx-6, x1=nLeft?sx-6:lx+pw+6;
+        arrow(ctx,x0,y,(x1-x0),0,'rgba(86,207,225,.4)',1.5,7);
+      }
+      // conductor physics: force up if cur*bdir=+1
+      const fsign=-(S.cur*S.bdir); // canvas y (up negative)
+      const fpx=Math.min(110,F*22);
+      if(cond.active){
+        cond.vy+=fsign*0.18*Math.max(.2,F);cond.vy*=0.96;cond.y+=cond.vy;
+        if(cond.y<60){cond.y=60;cond.vy*=-0.4;}
+        if(cond.y>h-60){cond.y=h-60;cond.vy*=-0.4;}
+        if(Math.abs(cond.vy)<0.05&& (cond.y<=61||cond.y>=h-61))cond.active=false;
+      }else{cond.y+=(h/2-cond.y)*0.1;}
+      // force arrow
+      arrow(ctx,cx,cond.y,0,fsign*fpx,'#ffd166',4,12);
+      ctx.fillStyle='#ffd166';ctx.font='700 13px Unbounded';ctx.textAlign=fsign<0?'center':'center';
+      ctx.fillText('F⃗',cx+ (fsign<0?16:-16),cond.y+fsign*fpx*0.5);
+      // conductor circle
+      ctx.beginPath();ctx.arc(cx,cond.y,17,0,7);
+      ctx.fillStyle='#16323f';ctx.fill();ctx.strokeStyle='#ef9a5b';ctx.lineWidth=3;ctx.stroke();
+      ctx.strokeStyle='#f4b277';ctx.lineWidth=2.5;
+      if(S.cur>0){ctx.beginPath();ctx.arc(cx,cond.y,4,0,7);ctx.fillStyle='#f4b277';ctx.fill();}
+      else{ctx.beginPath();ctx.moveTo(cx-6,cond.y-6);ctx.lineTo(cx+6,cond.y+6);
+        ctx.moveTo(cx+6,cond.y-6);ctx.lineTo(cx-6,cond.y+6);ctx.stroke();}
+      ctx.fillStyle='#93b3bd';ctx.font='600 11px Manrope';ctx.textAlign='left';
+      ctx.fillText('провідник (переріз)',cx+26,cond.y+4);
+    }
+    requestAnimationFrame(draw);
+  }
+  function roundRect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);
+    c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+  draw();
+})();
+
+/* ============ LORENTZ lab ============ */
+(function(){
+  const cv=document.getElementById('lorCanvas');const run=vis(cv);
+  let ctx,w,h;
+  const S={B:1,v:4,sign:1,m:1};
+  let parts=[];
+  function resize(){({ctx,w,h}=fit(cv));}
+  resize();window.addEventListener('resize',resize);
+  const $=id=>document.getElementById(id);
+  const SCALE=22;
+  function readout(){
+    const r=S.m*S.v/(Math.abs(S.sign)*S.B);
+    const T=2*Math.PI*S.m/(Math.abs(S.sign)*S.B);
+    $('lR').innerHTML=r.toFixed(1)+' <span>ум.од. (r)</span>';
+    $('lT').textContent=T.toFixed(1);
+  }
+  function launch(x,y){
+    parts.push({x,y,vx:S.v*0.9,vy:0,sign:S.sign,m:S.m,trail:[]});
+    if(parts.length>14)parts.shift();
+    readout();
+  }
+  $('lB').oninput=e=>{S.B=+e.target.value;$('lBv').textContent=S.B.toFixed(1)+' Тл';readout();};
+  $('lV').oninput=e=>{S.v=+e.target.value;$('lVv').textContent=S.v.toFixed(1)+' ум.од.';readout();};
+  $('lPos').onclick=function(){S.sign=1;S.m=1;this.classList.add('on');$('lNeg').classList.remove('on');readout();};
+  $('lNeg').onclick=function(){S.sign=-1;S.m=0.16;this.classList.add('on');$('lPos').classList.remove('on');readout();};
+  $('lLaunch').onclick=()=>launch(40,h/2);
+  $('lClear').onclick=()=>{parts=[];};
+  cv.addEventListener('click',e=>{const r=cv.getBoundingClientRect();launch(e.clientX-r.left,e.clientY-r.top);});
+  readout();
+  function draw(){
+    if(run.on){
+      ctx.clearRect(0,0,w,h);
+      dotGrid(ctx,w,h,Math.max(22,46-S.B*10),.08+S.B*0.04);
+      const k=0.02*S.B;
+      parts.forEach(p=>{
+        const ax=(p.sign*k/p.m)*p.vy, ay=-(p.sign*k/p.m)*p.vx;
+        p.vx+=ax;p.vy+=ay;p.x+=p.vx;p.y+=p.vy;
+        p.trail.push([p.x,p.y]);if(p.trail.length>120)p.trail.shift();
+        if(p.x<-60||p.x>w+60||p.y<-60||p.y>h+60){p.dead=true;}
+        const col=p.sign>0?'255,93,82':'79,155,255';
+        ctx.strokeStyle=`rgba(${col},.55)`;ctx.lineWidth=2;ctx.beginPath();
+        p.trail.forEach((t,i)=>i?ctx.lineTo(t[0],t[1]):ctx.moveTo(t[0],t[1]));ctx.stroke();
+        ctx.fillStyle=`rgb(${col})`;ctx.shadowColor=`rgba(${col},.9)`;ctx.shadowBlur=14;
+        ctx.beginPath();ctx.arc(p.x,p.y,6,0,7);ctx.fill();ctx.shadowBlur=0;
+        ctx.fillStyle='#fff';ctx.font='bold 10px Manrope';ctx.textAlign='center';ctx.textBaseline='middle';
+        ctx.fillText(p.sign>0?'+':'−',p.x,p.y+.5);
+        // velocity & force vectors
+        arrow(ctx,p.x,p.y,p.vx*5,p.vy*5,'#ef9a5b',2,7);
+        arrow(ctx,p.x,p.y,ax*220,ay*220,'#ffd166',2,7);
+      });
+      parts=parts.filter(p=>!p.dead);
+      // legend of vectors
+      ctx.font='600 11px Manrope';ctx.textAlign='left';
+      ctx.fillStyle='#ef9a5b';ctx.fillText('— v⃗',12,h-30);
+      ctx.fillStyle='#ffd166';ctx.fillText('— F⃗ (⟂ v)',12,h-14);
+    }
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* ============ MOTOR ============ */
+(function(){
+  const cv=document.getElementById('motCanvas');const run=vis(cv);
+  let ctx,w,h;
+  const S={I:5,B:1,run:true};
+  let theta=0,omega=0;
+  function resize(){({ctx,w,h}=fit(cv));}
+  resize();window.addEventListener('resize',resize);
+  const $=id=>document.getElementById(id);
+  $('mI').oninput=e=>{S.I=+e.target.value;$('mIv').textContent=S.I.toFixed(1)+' А';};
+  $('mB').oninput=e=>{S.B=+e.target.value;$('mBv').textContent=S.B.toFixed(1)+' Тл';};
+  $('mRun').onclick=function(){S.run=!S.run;this.classList.toggle('on',S.run);};
+  function draw(){
+    if(run.on){
+      ctx.clearRect(0,0,w,h);
+      const cx=w/2, cy=h/2;
+      // poles
+      ctx.fillStyle='rgba(255,93,82,.85)';rr(ctx,18,cy-70,40,140,8);ctx.fill();
+      ctx.fillStyle='rgba(79,155,255,.85)';rr(ctx,w-58,cy-70,40,140,8);ctx.fill();
+      ctx.fillStyle='#fff';ctx.font='900 22px Unbounded';ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText('N',38,cy);ctx.fillText('S',w-38,cy);
+      // field arrows
+      for(let y=cy-50;y<=cy+50;y+=25)arrow(ctx,64,y,w-128,0,'rgba(86,207,225,.3)',1.4,7);
+      // physics
+      const target=S.run?0.05*S.I*S.B:0;
+      omega+=(target-omega)*0.04;
+      theta+=omega;
+      const comm=Math.floor(theta/Math.PI)%2;
+      $('mCom').textContent=comm?'контакт B':'контакт A';
+      $('mW').innerHTML=Math.round(omega*900)+' <span>об/хв (ум.)</span>';
+      $('mM').textContent=(S.B*S.I*Math.abs(Math.sin(theta))).toFixed(1);
+      // loop pseudo-3D: width scales with cos(theta)
+      const W=70*Math.cos(theta), H=120;
+      const leftX=cx-W, rightX=cx+W;
+      const colL=comm?'#4f9bff':'#ff5d52', colR=comm?'#ff5d52':'#4f9bff';
+      // back connector
+      ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=4;
+      ctx.beginPath();ctx.ellipse(cx,cy-H/2,Math.abs(W),12,0,0,Math.PI*2);ctx.stroke();
+      ctx.beginPath();ctx.ellipse(cx,cy+H/2,Math.abs(W),12,0,0,Math.PI*2);ctx.stroke();
+      // sides
+      ctx.lineWidth=8;ctx.lineCap='round';
+      ctx.strokeStyle=colL;ctx.beginPath();ctx.moveTo(leftX,cy-H/2);ctx.lineTo(leftX,cy+H/2);ctx.stroke();
+      ctx.strokeStyle=colR;ctx.beginPath();ctx.moveTo(rightX,cy-H/2);ctx.lineTo(rightX,cy+H/2);ctx.stroke();
+      // force arrows on sides (consistent torque): left up, right down
+      if(S.I>0){
+        arrow(ctx,leftX,cy,0,-46,'#ffd166',3.5,10);
+        arrow(ctx,rightX,cy,0,46,'#ffd166',3.5,10);
+      }
+      // current direction ticks
+      ctx.fillStyle='#fff';ctx.font='bold 12px Manrope';
+      ctx.fillText(comm?'↓':'↑',leftX,cy);ctx.fillText(comm?'↑':'↓',rightX,cy);
+      // axle
+      ctx.strokeStyle='#93b3bd';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cx,cy+H/2);ctx.lineTo(cx,cy+H/2+34);ctx.stroke();
+      // commutator split ring
+      const cr=16, ccy=cy+H/2+34;
+      ctx.lineWidth=6;
+      ctx.strokeStyle=comm?'#4f9bff':'#ef9a5b';
+      ctx.beginPath();ctx.arc(cx,ccy,cr,theta,theta+Math.PI);ctx.stroke();
+      ctx.strokeStyle=comm?'#ef9a5b':'#4f9bff';
+      ctx.beginPath();ctx.arc(cx,ccy,cr,theta+Math.PI,theta+Math.PI*2);ctx.stroke();
+      // brushes
+      ctx.fillStyle='#cfd8da';
+      ctx.fillRect(cx-cr-9,ccy-4,8,8);ctx.fillRect(cx+cr+1,ccy-4,8,8);
+      // battery
+      ctx.strokeStyle='#cfd8da';ctx.lineWidth=2;
+      ctx.beginPath();ctx.moveTo(cx-cr-5,ccy);ctx.lineTo(cx-cr-5,ccy+30);
+      ctx.lineTo(cx+cr+5,ccy+30);ctx.lineTo(cx+cr+5,ccy);ctx.stroke();
+      ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(cx-10,ccy+30);ctx.lineTo(cx+10,ccy+30);ctx.stroke();
+      ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(cx-5,ccy+35);ctx.lineTo(cx+5,ccy+35);ctx.stroke();
+      ctx.fillStyle='#ffd166';ctx.font='700 11px Manrope';ctx.textAlign='left';
+      ctx.fillText('колектор + щітки',cx+cr+12,ccy+4);
+    }
+    requestAnimationFrame(draw);
+  }
+  function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);
+    c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+  draw();
+})();
+
+/* ============ QUIZ ============ */
+(function(){
+  const Q=[
+    {q:'Яка формула виражає модуль сили Ампера?',
+     o:['F = q·v·B·sinα','F = B·I·L·sinα','F = m·g','F = k·q₁q₂/r²'],a:1,
+     e:'Сила Ампера діє на провідник довжиною L зі струмом I: <b>F = B·I·L·sinα</b>.'},
+    {q:'Чим визначають напрямок сили Ампера?',
+     o:['правилом правої руки','правилом свердлика','правилом лівої руки','правилом Ленца'],a:2,
+     e:'Напрямок сили Ампера (і Лоренца для «+» заряду) дає <b>правило лівої руки</b>.'},
+    {q:'Чому дорівнює сила Лоренца, якщо заряд летить уздовж ліній поля (α = 0°)?',
+     o:['максимуму','q·v·B','нулю','m·v²/r'],a:2,
+     e:'При α = 0° sinα = 0, отже <b>F = 0</b> — поле не діє на заряд, що рухається вздовж нього.'},
+    {q:'Якою буде траєкторія заряду, що влітає перпендикулярно до однорідного поля?',
+     o:['прямою','параболою','колом','гвинтовою лінією'],a:2,
+     e:'Сила стала за модулем і завжди ⟂ швидкості — це центростремітна сила, тому траєкторія — <b>коло</b>.'},
+    {q:'За якою формулою обчислюють радіус кола траєкторії?',
+     o:['r = q·B/(m·v)','r = m·v/(q·B)','r = v²/(q·B)','r = m·B/(q·v)'],a:1,
+     e:'Зрівнявши qvB = mv²/r, отримуємо <b>r = m·v/(q·B)</b>.'},
+    {q:'Навіщо в двигуні постійного струму потрібен колектор?',
+     o:['щоб збільшити опір рамки','щоб міняти напрямок струму в рамці кожні півоберта','щоб створити магнітне поле','щоб охолоджувати обмотку'],a:1,
+     e:'Колектор перемикає струм кожні півоберта, тому момент не змінює знак і обертання стає <b>безперервним</b>.'}
+  ];
+  let i=0,ans=Array(Q.length).fill(null),score=0;
+  const card=document.getElementById('qcard'),dots=document.getElementById('qdots'),
+        sc=document.getElementById('qscore');
+  Q.forEach((_,k)=>{const d=document.createElement('i');dots.appendChild(d);});
+  function render(){
+    const item=Q[i];
+    card.innerHTML=`<div class="qnum">Запитання ${i+1} з ${Q.length}</div>
+      <div class="qtext">${item.q}</div><div class="opts">`+
+      item.o.map((t,k)=>`<button class="opt" data-k="${k}"><span class="mk">${String.fromCharCode(65+k)}</span>${t}</button>`).join('')+
+      `</div><div class="explain" id="exp"></div>`;
+    const opts=card.querySelectorAll('.opt');
+    opts.forEach(b=>b.onclick=()=>choose(+b.dataset.k,opts));
+    if(ans[i]!==null)restore(opts);
+    [...dots.children].forEach((d,k)=>{d.className='';if(k===i)d.classList.add('cur');
+      if(ans[k]!==null)d.classList.add(ans[k].ok?'ok':'no');});
+    sc.textContent=`${score} / ${Q.filter((_,k)=>ans[k]!==null).length}`;
+    document.getElementById('qPrev').style.visibility=i?'visible':'hidden';
+    document.getElementById('qNext').textContent=i===Q.length-1?'Готово ✓':'Далі →';
+  }
+  function choose(k,opts){
+    if(ans[i]!==null)return;
+    const ok=k===Q[i].a;
+    ans[i]={k,ok};if(ok)score++;
+    opts.forEach((b,j)=>{b.disabled=true;
+      if(j===Q[i].a)b.classList.add('correct');
+      if(j===k&&!ok)b.classList.add('wrong');});
+    const exp=document.getElementById('exp');
+    exp.innerHTML=(ok?'✅ Вірно! ':'❌ Ні. ')+Q[i].e;exp.classList.add('show');
+    [...dots.children][i].classList.add(ok?'ok':'no');
+    sc.textContent=`${score} / ${Q.filter((_,k)=>ans[k]!==null).length}`;
+  }
+  function restore(opts){
+    const a=ans[i];opts.forEach((b,j)=>{b.disabled=true;
+      if(j===Q[i].a)b.classList.add('correct');
+      if(j===a.k&&!a.ok)b.classList.add('wrong');});
+    const exp=document.getElementById('exp');
+    exp.innerHTML=(a.ok?'✅ Вірно! ':'❌ Ні. ')+Q[i].e;exp.classList.add('show');
+  }
+  document.getElementById('qNext').onclick=()=>{
+    if(i<Q.length-1){i++;render();}
+    else{const tot=Q.length;card.innerHTML=
+      `<div class="qnum">Результат</div>
+       <div class="qtext" style="font-size:26px">Ви набрали <span style="color:var(--gold)">${score}</span> з ${tot}</div>
+       <p style="color:var(--muted)">${score===tot?'Блискуче! Ви готові до заліку. 🎉':score>=tot-2?'Дуже добре — лишились дрібні шорсткості.':score>=tot/2?'Непогано, але перечитайте конспект і спробуйте ще раз.':'Варто повторити розділ і пройти тест знову — у вас вийде!'}</p>`;
+      document.getElementById('qNext').textContent='↻ Пройти ще раз';
+      document.getElementById('qNext').onclick=reset;}
+  };
+  document.getElementById('qPrev').onclick=()=>{if(i>0){i--;render();}};
+  function reset(){i=0;ans=Array(Q.length).fill(null);score=0;
+    document.getElementById('qNext').onclick=arguments.callee;render();
+    document.getElementById('qNext').textContent='Далі →';
+    document.getElementById('qNext').onclick=()=>{if(i<Q.length-1){i++;render();}else document.getElementById('qNext').click&&0;};
+    location.hash='#quiz';render();}
+  // simpler restart binding
+  document.getElementById('qNext').addEventListener='';
+  render();
+  // override restart cleanly
+  document.getElementById('qNext').onclick=function(){
+    if(card.querySelector('.qnum')&&card.querySelector('.qnum').textContent==='Результат'){
+      i=0;ans=Array(Q.length).fill(null);score=0;render();bindNext();return;}
+    if(i<Q.length-1){i++;render();bindNext();}
+    else finish();
+  };
+  function bindNext(){document.getElementById('qNext').textContent=i===Q.length-1?'Готово ✓':'Далі →';}
+  function finish(){const tot=Q.length;card.innerHTML=
+    `<div class="qnum">Результат</div>
+     <div class="qtext" style="font-size:26px">Ви набрали <span style="color:var(--gold)">${score}</span> з ${tot}</div>
+     <p style="color:var(--muted)">${score===tot?'Блискуче! Ви готові до заліку. 🎉':score>=tot-2?'Дуже добре — лишились дрібні шорсткості.':score>=tot/2?'Непогано, але перечитайте конспект і спробуйте ще раз.':'Варто повторити розділ і пройти тест знову — у вас вийде!'}</p>`;
+    document.getElementById('qNext').textContent='↻ Пройти ще раз';}
+})();
+
+/* ============ nav progress + active + reveal ============ */
+(function(){
+  const bar=document.getElementById('progress');
+  const links=[...document.querySelectorAll('#navlinks a')];
+  const secs=links.map(a=>document.querySelector(a.getAttribute('href')));
+  function onScroll(){
+    const h=document.documentElement;
+    const p=h.scrollTop/(h.scrollHeight-h.clientHeight);
+    bar.style.width=(p*100)+'%';
+  }
+  window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+  new IntersectionObserver(es=>{
+    es.forEach(e=>{if(e.isIntersecting){
+      const id='#'+e.target.id;
+      links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')===id));
+    }});
+  },{rootMargin:'-45% 0px -50% 0px'}).forEach?.(()=>{});
+  secs.forEach(s=>s&&new IntersectionObserver(es=>{
+    es.forEach(e=>{if(e.isIntersecting){const id='#'+e.target.id;
+      links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')===id));}});
+  },{rootMargin:'-45% 0px -50% 0px'}).observe(s));
+  // reveals
+  const ro=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');ro.unobserve(e.target);}});},{threshold:.12});
+  document.querySelectorAll('.reveal').forEach(el=>ro.observe(el));
+})();
+</script>
+</body>
+</html>
